@@ -203,7 +203,13 @@ const TOOLS={
  scholder:{n:'Supercharger pulley holding tool',b:'Fighter Tools',p:150},
  imstool:{n:'IMS bearing tool kit',b:'Fighter Tools',p:600},
  rotarycomp:{n:'Rotary compression tester',b:'Fighter Tools',p:350},
- oilgauge:{n:'Mechanical oil pressure gauge',b:'Fighter Tools',p:80}
+ oilgauge:{n:'Mechanical oil pressure gauge',b:'Fighter Tools',p:80},
+ sampler:{n:'Fuel sampler cup',b:'Kept in the plane’s door pocket',p:0,kit:1},
+ waterpaste:{n:'Water-finding paste',b:'From the lodge fuel shed',p:0,kit:1},
+ funnel:{n:'Chamois filter funnel',b:'From the lodge fuel shed',p:0,kit:1},
+ safewire:{n:'Safety wire pliers',b:'In the plane’s tool bag',p:0,kit:1},
+ flash:{n:'Flashlight',b:'From the lodge kitchen drawer',p:0,kit:1},
+ pliers:{n:'Needle-nose pliers',b:'From the lodge toolbox',p:0,kit:1}
 };
 const MARKUP=1.35; // hardware store price vs the tool truck
 const UPG=[
@@ -906,6 +912,89 @@ const JOBS=[
       {t:'Write it for a $200 tip.',rep:-6,cash:200,msg:'The warranty company asks for his receipts. Yours is the only one that says what he wanted it to say.'}]},
   lesson:{title:'Sludge and the 1.8T',body:'Volkswagen and Audi’s 1.8 litre turbo four went into the GTI, Jetta, Passat and Audi A4. It holds a small amount of oil and runs its turbo hot. With long oil change intervals or the wrong oil it can build sludge that clogs the oil pickup screen, and the first warning is often an oil pressure light at hot idle. Volkswagen and Audi later settled a class action over sludge in Passats and A4s with this engine. The fix is to clean it out properly. The cure is the right synthetic oil, changed on time.'}
 },
+{ id:'beaver', when:'June 2006', title:'1956 de Havilland Beaver on floats', art:'beaver', col:'#E9C243', pull:'HIT THE STARTER',
+  cust:'Gord Lindqvist', rel:'who runs Marge Point Lodge and flies its Beaver', face:'#e0b48c', pay:1200,
+  kit:['sampler','waterpaste','funnel','rags','screw','wrench','safewire','flash'],
+  sp:[0,0,1,1,1,2,2], bp:[0,1],
+  story:'We landed fine and I topped up the tanks from the fuel drums. Now it fires, coughs, runs for a few seconds and quits. I’ve got guests waiting in Whitehorse.',
+  checks:[
+   {id:'sample',t:'Drain a sample from the fuel strainer into the sampler cup',r:'A clear bubble of water sits at the bottom of the cup, under the blue avgas.'},
+   {id:'drum',t:'Put water-finding paste on a stick and dip the drum Gord just used',r:'The paste turns bright red in the bottom few inches. The bung was loose and the drum sat out all spring.'},
+   {id:'spark',t:'Pull a spark plug lead and check for spark',r:'The spark is strong. The magnetos are doing their job.'},
+   {id:'prop',t:'With the magnetos off, pull the propeller through by hand',r:'It turns smoothly through every cylinder. No cylinder is full of oil.'},
+   {id:'floats',t:'Pump out the float compartments',r:'There’s a little water in two compartments, which is normal for floats. It has nothing to do with the engine.'}
+  ],
+  diag:[
+   {t:'Water from the fuel drum, sitting in the fuel strainer and the tank sumps',ok:1,why:'It quit right after a fill-up, there’s water in the sampler cup, and the paste shows water in the drum. Water is heavier than avgas, so it sinks to the lowest point and goes straight to the engine.'},
+   {t:'A bad magneto',ok:0,why:'The spark is strong. The engine is getting spark and it isn’t getting clean fuel.'},
+   {t:'Oil pooled in the bottom cylinders',ok:0,why:'That happens to radial engines that sit, and the propeller wouldn’t turn through by hand. It turns freely, and the engine fires.'},
+   {t:'The plane is tired after the flight and needs a nap.',ok:0,why:'Engines don’t nap. Water doesn’t burn.'}
+  ],
+  dad:'It ran fine all the way there and quit after a fill-up. What changed? Look at the fuel.',
+  gpa:'Water is heavier than gasoline. It always ends up at the lowest point, so look at the lowest point.',
+  tools:['sampler','waterpaste','funnel','rags'],
+  parts:[
+   {id:'gasket',n:'Fuel strainer bowl gasket',p:8},
+   {id:'fuel',n:'Avgas from a sealed drum',p:320},
+   {id:'orings',n:'Fuel drain valve O-rings',p:15,ok:1},
+   {id:'mag',n:'Overhauled magneto',p:1400},
+   {id:'plugs',n:'A set of 18 new spark plugs',p:700},
+   {id:'starter',n:'Rebuilt starter motor',p:1100}
+  ],
+  need:s=>s.has('gasket')&&s.has('fuel'),
+  needMsg:'You need clean fuel from a sealed drum and a new gasket for the strainer bowl.',
+  steps:['Turn the fuel selector and the master switch off.','Take off the fuel strainer bowl and empty out the water.','Drain every tank sump into the sampler cup until the fuel runs clear.','Mark the wet drum so nobody uses it, and test the sealed drum with water-finding paste.','Top up the tanks from the sealed drum through the chamois funnel.','Refit the strainer bowl with a new gasket and check it for leaks.','Pull the propeller through a few blades with the magnetos off, then prime the engine.'],
+  bad:[
+   {t:'Keep cranking until it clears.',cost:400,msg:'The starter gets too hot and the battery goes flat. A new battery comes out on the next plane, and you pay for it.'},
+   {t:'Pour the fuel from the wet drum back in. It’s mostly fine.',cost:0,nostart:1,msg:'Mostly fine isn’t good enough in an airplane. The water ends up back in the strainer.'}
+  ],
+  moral:{q:'Gord is grateful. He asks you to sign the plane’s logbook so it looks like a licensed engineer checked the engine, because he has paying guests to fly.',
+   a:[{t:'Say no. You’re not an aircraft maintenance engineer. Tell him to write down what happened and have his engineer look it over in Whitehorse.',rep:4,cash:0,msg:'Gord grumbles, then thanks you. His engineer looks it over the next day and finds nothing else wrong.'},
+      {t:'Sign it. You fixed it, after all.',rep:-8,cash:300,msg:'Gord slips you $300. A Transport Canada inspector reads that logbook later in the summer, and your name is in it.'}]},
+  lesson:{title:'The de Havilland Beaver',body:'De Havilland Canada built the DHC-2 Beaver in Toronto from 1947 to 1967, more than 1,600 of them. It was designed for bush pilots, and it can carry a heavy load off a short lake on floats or skis. Most Beavers have a nine-cylinder Pratt & Whitney Wasp Junior radial engine. Pilots drain a fuel sample before every flight, because water sinks to the bottom of the tanks and an engine can’t burn it. Beavers still fly in the Yukon and on the BC coast.'}
+},
+{ id:'boat', when:'June 2006', title:'Lodge workboat, Volvo Penta MD22 diesel', art:'boat', col:'#b8bcc4', pull:'TURN THE KEY',
+  cust:'Gord Lindqvist', rel:'who needs his lodge boat ready for the fishing season', face:'#e0b48c', pay:900,
+  kit:['screw','wrench','rags','pliers','flash','filterwrench','hammer','hook'],
+  sp:[0,0,1,1,1,2,2], bp:[2,1],
+  story:'This is why I called you. It runs fine for twenty minutes, then the overheat alarm goes off. There’s hardly any water spitting out the back.',
+  checks:[
+   {id:'exhaust',t:'Watch the exhaust outlet while it idles',r:'A weak dribble of water where there should be a steady stream.'},
+   {id:'strainer',t:'Open the raw water strainer',r:'A few weeds and a little sand. You clean it out, and the flow is no better.'},
+   {id:'coolant',t:'Check the coolant in the header tank',r:'It’s full and clean, with no bubbles. The fresh water side of the cooling system is fine.'},
+   {id:'pump',t:'Take the cover off the raw water pump',r:'The rubber impeller is missing three of its vanes, and the rest are cracked and stiff.'},
+   {id:'hx',t:'Open the end cap on the heat exchanger',r:'Two of the missing vanes are jammed against the tubes, blocking the water.'}
+  ],
+  diag:[
+   {t:'A worn-out raw water pump impeller, with broken vanes blocking the heat exchanger',ok:1,why:'Weak water at the exhaust, an impeller missing vanes, and the pieces sitting in the heat exchanger. Without enough lake water flowing through, the engine can’t shed its heat.'},
+   {t:'A blown head gasket',ok:0,why:'The coolant is full and clean with no bubbles. The problem is on the lake water side.'},
+   {t:'A stuck thermostat',ok:0,why:'The water is weak before it ever reaches the engine. The pump isn’t pushing it.'},
+   {t:'Lake Laberge is too cold, and the engine is in shock.',ok:0,why:'Cold lake water is the best thing that can happen to an engine like this, if the pump can move it.'}
+  ],
+  dad:'Not enough water is coming out the back. Follow the water from where it comes in.',
+  gpa:'Those rubber impellers are like fan belts. They wear out whether you think about them or not.',
+  tools:['screw','pliers','wrench','rags'],
+  parts:[
+   {id:'impeller',n:'Impeller kit with a new pump cover gasket',p:70},
+   {id:'fuelfilter',n:'Fuel filter',p:40,ok:1},
+   {id:'oil',n:'Engine oil and filter',p:80,ok:1},
+   {id:'zinc',n:'New zinc anode',p:25,ok:1},
+   {id:'headgasket',n:'Head gasket set',p:450},
+   {id:'hxnew',n:'New heat exchanger',p:1100},
+   {id:'thermostat',n:'Thermostat',p:60}
+  ],
+  need:s=>s.has('impeller'),
+  needMsg:'You need a new impeller and a gasket for the pump cover.',
+  steps:['Close the raw water seacock.','Unscrew the pump cover and pull the old impeller out with the pliers.','Open the heat exchanger end cap and pick out every broken vane.','Count the pieces until every missing vane is accounted for.','Coat the new impeller with a little dish soap and push it in, turning it the way the pump runs.','Refit the pump cover with the new gasket and close up the heat exchanger.','Open the seacock.'],
+  bad:[
+   {t:'Start it with the seacock still closed to check your work.',cost:70,msg:'A dry impeller lasts a few seconds. The new one burns up, and you pay for another.'},
+   {t:'Leave the broken vanes in the heat exchanger. They’ll wash out.',cost:0,nostart:1,msg:'They don’t wash out. They block the tubes, and it overheats again halfway across the lake.'}
+  ],
+  moral:{q:'Gord asks you to write “full service done” on the invoice so his insurance company is happy, though you only had time to look after the cooling system.',
+   a:[{t:'Write down exactly what you did, and leave him a list of what still needs doing before the season.',rep:3,cash:0,msg:'Gord takes the list and gets the rest done. He calls you every spring after that.'},
+      {t:'Write “full service done.”',rep:-5,cash:0,msg:'The boat breaks down in August with a full load of guests, and the insurance company asks who did the service.'}]},
+  lesson:{title:'Lake Laberge',body:'Lake Laberge is a wide stretch of the Yukon River north of Whitehorse, about 50 kilometres long. During the Klondike Gold Rush, stampeders crossed it on their way to Dawson City, and later the sternwheelers carried freight and passengers through it. Its ice breaks up later than the river’s, and boats once waited on it each spring. Robert Service set his 1907 poem “The Cremation of Sam McGee” on its shore, which he spelled Lebarge.'}
+},
 { id:'chevelle', when:'May 2007', title:'1970 Chevrolet Chevelle SS 396', art:'muscle', col:'#1d2f6e', pull:'TURN THE KEY',
   cust:'Darren Sidhu', rel:'whose cousin rebuilt the engine over the winter', face:'#a8774f', pay:1100,
   sp:[0,0,0,1,1,1,2,2], bp:[1,2],
@@ -1309,7 +1398,18 @@ function carShape(k,c){
  };
  return S[k]||S.sedan;
 }
+function lakeBase(){return '<rect x="0" y="0" width="400" height="200" fill="#11284a"/><path d="M0 120 L40 92 L80 110 L130 70 L175 104 L220 80 L270 108 L320 76 L370 104 L400 92 L400 140 L0 140Z" fill="#2c4a6e"/><path d="M118 78 L130 70 L142 80Z M310 82 L320 76 L330 84Z" fill="#EFE6D2"/><rect x="0" y="138" width="400" height="62" fill="#24577a"/><path d="M30 160 h40 M120 172 h60 M250 162 h50 M320 182 h40" stroke="#5f93b5" stroke-width="2"/>'}
 function machineSVG(k,col){
+ if(k==='beaver'){const c=col||'#E9C243';return `<svg viewBox="0 0 400 200" role="img" aria-label="Beaver floatplane">${lakeBase()}
+  <path d="M84 132 L332 132 L344 138 L334 144 L100 144 Q84 142 84 132Z" fill="#c9ccd0"/><path d="M130 110 L118 132 M150 110 L160 132 M250 110 L262 132 M270 110 L280 132" stroke="#555" stroke-width="3"/>
+  <path d="M74 92 L112 78 L298 84 L338 98 L298 110 L112 112 L74 106Z" fill="${c}"/><path d="M74 100 L338 100 L330 104 L74 104Z" fill="#A8291E"/>
+  <rect x="112" y="70" width="150" height="9" rx="4" fill="${c}" stroke="#00000044"/><path d="M200 79 L182 96 M228 79 L246 96" stroke="#555" stroke-width="2"/>
+  <path d="M120 84 L156 82 L156 98 L120 98Z M162 82 L196 82 L196 98 L162 98Z" fill="#cfe3f0"/><path d="M298 86 L320 56 L334 58 L334 98Z" fill="${c}"/><path d="M300 92 L342 90 L342 96 L300 98Z" fill="${c}"/>
+  <rect x="56" y="78" width="26" height="34" rx="9" fill="#2a2a2a"/><rect x="48" y="48" width="6" height="96" rx="3" fill="#222"/><circle cx="51" cy="95" r="6" fill="#777"/></svg>`}
+ if(k==='boat')return `<svg viewBox="0 0 400 200" role="img" aria-label="Lodge workboat">${lakeBase()}
+  <path d="M70 116 L326 116 L356 100 L346 150 L96 150 Q74 146 70 116Z" fill="${col||'#b8bcc4'}"/><path d="M70 116 L326 116 L356 100 L354 106 L328 122 L72 122Z" fill="#8d9298"/>
+  <rect x="160" y="80" width="96" height="38" rx="4" fill="#EFE6D2"/><rect x="170" y="88" width="34" height="16" fill="#cfe3f0"/><rect x="212" y="88" width="34" height="16" fill="#cfe3f0"/><rect x="160" y="76" width="100" height="6" fill="#0E2442"/>
+  <path d="M74 138 Q60 136 54 146" stroke="#cfe3f0" stroke-width="3" fill="none"/><rect x="118" y="100" width="10" height="16" fill="#555"/></svg>`;
  const base='<rect x="0" y="0" width="400" height="200" fill="#11284a"/><rect x="0" y="150" width="400" height="50" fill="#3a3a38"/><ellipse cx="200" cy="168" rx="150" ry="10" fill="#000" opacity=".35"/>';
  const m={
   mower:`<rect x="110" y="120" width="190" height="34" rx="10" fill="#7d1f17"/><rect x="110" y="120" width="190" height="8" fill="#a8291e"/>
@@ -1374,7 +1474,7 @@ function renderShop(){
  $('truckBtn').disabled=!S.truck;
 }
 function openTruck(){
- const list=Object.entries(TOOLS).filter(([k,v])=>!v.start).map(([k,v])=>{const own=S.tools.includes(k);
+ const list=Object.entries(TOOLS).filter(([k,v])=>!v.start&&!v.kit).map(([k,v])=>{const own=S.tools.includes(k);
   return `<button class="opt ${own?'done':''}" data-t="${k}" ${own?'disabled':''}>${esc(v.n)}<span class="res">${own?'On your pegboard':'$'+v.p+' from the truck'}</span></button>`}).join('');
  modal(`<img src="fighter.png" alt="Fighter" style="width:70%;margin:0 auto"><h3 class="center" style="color:var(--navy)">TOOLS</h3><p class="small center">The best tools in British Columbia. Built to fight, and backed for life.</p>${list}<button class="btn wide" data-close>DONE</button>`);
  document.querySelectorAll('#modalCard [data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;spend(TOOLS[k].p,TOOLS[k].n,()=>{S.tools.push(k);save();sfx.clank();renderShop();openTruck()})});
@@ -1409,6 +1509,8 @@ const OPENING=[
  {title:'Grand opening night',tag:'Grand opening',body:'Half the valley shows up: Mrs. Kowalchuk, Ray, the Sandhus, Linnea, Gord and Kyle, and customers you haven’t seen in years. You hire a bartender to serve Fast Start 104 mixed drinks to guests 19 and over. The shop floor stays closed, every customer car is locked away for the night, and everyone who has a drink gets a ride home. Dad gives a short speech. Grandpa says the place looks a lot better than the shed.'},
  {title:'Harder jobs from here',tag:'Your shop',body:'From now on there are no free slips on the repair steps, and the wrong answers on the diagnosis will look a lot more like the right one. Real mechanics don’t get second chances on a customer’s car.'}
 ];
+const YUKON={title:'June 2006: a call from the Yukon',tag:'Road trip',body:'A man named Gord Lindqvist calls the shop. He runs Marge Point Lodge on Lake Laberge, north of Whitehorse, and one of your customers told him you can fix anything. His mechanic has moved away and his lodge boat needs work before the fishing season. He pays for your flight to Whitehorse, and his de Havilland Beaver picks you up on floats at Schwatka Lake. You can only bring a small tool roll on the plane, so on this trip you work with what you have.'};
+const YUKON_HOME={title:'Flying home',tag:'Road trip',body:'Gord flies you back to Schwatka Lake with the engine running sweetly. Before your flight south, you walk down to the SS Klondike, the old sternwheeler on the riverbank in Whitehorse that once carried freight down the Yukon River to Dawson City. Its engines were steam. You stand there a while and think about Grandpa. Then you go home to Vernon, where the work is waiting.'};
 const SEASON5={title:'2006: the master’s bench',tag:'Your shop',body:'You have been turning wrenches for more than twenty years. Cars now come with turbochargers, superchargers and computers, but the basics haven’t changed: fuel, spark, compression and an honest mechanic. People drive in from Kelowna and Kamloops because they trust you. The jobs ahead are the hardest yet.'};
 const FINALE=[
  {title:'Race day at Mission Raceway Park',tag:'One last Fast Start',body:'A drag racer you met at a car show asks you to help with his car. It runs on 104-octane racing fuel, which resists knocking under the huge compression of a race engine. On the start line he hits the switch and it fires instantly. Fast Start.'},
@@ -1488,20 +1590,20 @@ function renderJob(){
 /* drag and drop with tap fallback */
 function dragStage(kind){
  const b=$('jobBody');const isT=kind==='tools';const sel=isT?st.tools:st.parts;
- const extra=Object.keys(TOOLS).filter(k=>!J.tools.includes(k));const distract=extra.filter((k,n)=>(n*7+S.job*3)%extra.length<3);
- const pal=[...Object.keys(TOOLS).filter(k=>J.tools.includes(k)||distract.includes(k))];
- const items=isT?pal.map(k=>({id:k,n:TOOLS[k].n,br:TOOLS[k].b,own:S.tools.includes(k),p:Math.round(TOOLS[k].p*MARKUP)})):J.parts.map(p=>({id:p.id,n:p.n,p:p.p}));
+ const extra=Object.keys(TOOLS).filter(k=>!J.tools.includes(k)&&!TOOLS[k].kit);const distract=extra.filter((k,n)=>(n*7+S.job*3)%extra.length<3);
+ const pal=J.kit?J.kit.slice():[...Object.keys(TOOLS).filter(k=>J.tools.includes(k)||distract.includes(k))];
+ const items=isT?pal.map(k=>({id:k,n:TOOLS[k].n,br:TOOLS[k].b,own:!!J.kit||S.tools.includes(k),p:Math.round(TOOLS[k].p*MARKUP)})):J.parts.map(p=>({id:p.id,n:p.n,p:p.p}));
  b.innerHTML=`<h2>${isT?'Pick your tools':'Pick your parts'}</h2>
-  <p>${isT?'Tap the tools you’ll need to put them on the bench, or press and hold one to drag it. Tap again to take one off. Tools you don’t own are bought at hardware store prices.':'Tap the parts you need to put them on the bench, or press and hold one to drag it. You pay for every part. Customers only pay for the parts the job needed.'}</p>
+  ${isT&&J.kit?'<div class="card dark"><h3>You’re a long way from your shop</h3><p>You can only use the tools you brought and what’s at the lodge. There’s no tool truck out here.</p></div>':''}<p>${isT?'Tap the tools you’ll need to put them on the bench, or press and hold one to drag it. Tap again to take one off.'+(J.kit?'':' Tools you don’t own are bought at hardware store prices.'):'Tap the parts you need to put them on the bench, or press and hold one to drag it. You pay for every part. Customers only pay for the parts the job needed.'}</p>
   ${!isT&&seasonOf(S.job)>=3&&S.job%2===1?'<p class="small"><b>Good price at Lordco</b> on these parts this week.</p>':''}<div class="tray" id="tray" data-ph="Drop ${isT?'tools':'parts'} here"></div>
-  <div class="grid" id="pal">${items.map(it=>`<div class="item ${it.own?'own':''}" data-i="${it.id}">${esc(it.n)}${it.br?`<span class="br">${esc(it.br)}</span>`:''}<span class="pr">${isT?(it.own?'You own it':'$'+it.p):'$'+it.p}</span></div>`).join('')}</div>
+  <div class="grid" id="pal">${items.map(it=>`<div class="item ${it.own?'own':''}" data-i="${it.id}">${esc(it.n)}${it.br?`<span class="br">${esc(it.br)}</span>`:''}<span class="pr">${isT?(it.own?(J.kit?'On hand':'You own it'):'$'+it.p):'$'+it.p}</span></div>`).join('')}</div>
   <div id="dRes"></div><button class="btn wide" id="go">${isT?'TOOLS ARE READY':'PARTS ARE READY'}</button>${tipBar()}`;
  const tray=$('tray');
  function paint(){tray.innerHTML=[...sel].map(id=>`<span class="chip" data-x="${id}">${esc(isT?TOOLS[id].n:J.parts.find(p=>p.id===id).n)} ✕</span>`).join('');
   b.querySelectorAll('.item').forEach(e=>e.classList.toggle('in',sel.has(e.dataset.i)));
   tray.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>{sel.delete(c.dataset.x);paint()})}
  function add(id){if(sel.has(id))return;
-  if(isT&&!S.tools.includes(id)){const pr=Math.round(TOOLS[id].p*MARKUP);
+  if(isT&&!J.kit&&!S.tools.includes(id)){const pr=Math.round(TOOLS[id].p*MARKUP);
    modal(`<h3>Buy a ${esc(TOOLS[id].n.toLowerCase())}?</h3><p>You don’t own one. The hardware store wants $${pr}.${S.truck?' The Fighter Tools truck sells it for $'+TOOLS[id].p+'.':''}</p><button class="btn" id="buyIt">BUY IT</button><button class="btn cream" data-close>NO</button>`);
    $('buyIt').onclick=()=>{closeModal();spend(pr,TOOLS[id].n,()=>{S.tools.push(id);sel.add(id);sfx.clank();head();dragStage(kind)})};return}
   sel.add(id);sfx.clank();paint()}
@@ -1605,7 +1707,8 @@ function finishJob(fast){
    if(S.job===4&&S.town!=='Vernon'){S.town='Vernon';save();L.push(MOVE)}
    if(S.job===7)L.push(SEASON3);
    if(S.job===11&&!S.ownShop){S.ownShop=true;S.town='Vernon';S.cash=Math.max(0,S.cash-20);save();L.push(...OPENING)}
-   if(S.job===17)L.push(SEASON5);
+   if(S.job===17)L.push(SEASON5,YUKON);
+   if(S.job===19)L.push(YUKON_HOME);
    if(S.job===JOBS.length)L.push(...FINALE);
    if(S.job===1)L.push({title:'A truck pulls up',body:'A big Fighter Tools truck stops in front of your shed. The driver has a route through town every week. From now on you can buy tools from him for less than the hardware store charges.',tag:'Your shop'});
    lessons(L,()=>{renderShop();show('sShop');if(J.id==='vette'&&!S.ticket)ticketEvent()})};
@@ -1623,14 +1726,14 @@ const CHAPTERS=[
  {job:4,n:'1985: Moving to Vernon',d:'Cars and trucks start coming in.',cash:100,upg:['roof','lights'],les:()=>[MOVE]},
  {job:7,n:'1988: The cars keep coming',d:'Bigger jobs, bigger parts bills.',cash:150,upg:['roof','lights','peg','paint'],les:()=>[SEASON3]},
  {job:11,n:'1996: Your own shop',d:'The grand opening and harder jobs.',cash:800,upg:['roof','lights','peg','paint','sign','hoist','counter'],les:()=>OPENING},
- {job:17,n:'2006: The master’s bench',d:'Turbos, superchargers and the Porsche.',cash:3500,upg:['roof','lights','peg','paint','sign','hoist','counter','bay2','apprentice'],les:()=>[SEASON5]}
+ {job:17,n:'2006: The master’s bench',d:'Turbos, superchargers and the Porsche.',cash:3500,upg:['roof','lights','peg','paint','sign','hoist','counter','bay2','apprentice'],les:()=>[SEASON5,YUKON]}
 ];
 function jumpTo(c){
  const n=($('nameIn').value||'').trim().replace(/[^\p{L} '\-]/gu,'').slice(0,14)||(store.get()||{}).name||'Danny';
  S=fresh(n);S.job=c.job;S.fs=c.job;S.rep=Math.round(c.job*2.5);S.cash=c.cash;S.truck=true;S.town='Vernon';S.upg=c.upg.slice();
  if(c.job>=11)S.ownShop=true;
  const t=new Set(S.tools);
- for(let i=0;i<c.job;i++){const j=JOBS[i];S.done.push(j.id);(j.tools||[]).forEach(k=>TOOLS[k]&&t.add(k));(j.checks||[]).forEach(ch=>{if(ch.req&&TOOLS[ch.req])t.add(ch.req);if(ch.tool&&TOOLS[ch.tool])t.add(ch.tool)})}
+ for(let i=0;i<c.job;i++){const j=JOBS[i];S.done.push(j.id);(j.tools||[]).forEach(k=>TOOLS[k]&&!TOOLS[k].kit&&t.add(k));(j.checks||[]).forEach(ch=>{if(ch.req&&TOOLS[ch.req])t.add(ch.req);if(ch.tool&&TOOLS[ch.tool])t.add(ch.tool)})}
  S.tools=[...t];save();closeModal();
  lessons([{title:c.n,tag:'Jump ahead',body:'You start this chapter with $'+c.cash+', '+c.job+' Fast Starts, the shop upgrades and every tool the earlier jobs needed. Everything you would have bought on the way is already on your wall.'},...c.les()],()=>{renderShop();show('sShop')})}
 $('chapBtn').onclick=()=>{const has=!!store.get();
