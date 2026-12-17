@@ -213,18 +213,18 @@ const TOOLS={
 };
 const MARKUP=1.35; // hardware store price vs the tool truck
 const UPG=[
- {id:'roof',n:'Patch the roof',p:20,rep:0,d:'No more bucket under the drip. Rust on your tools stops.'},
- {id:'lights',n:'Fluorescent shop lights',p:24,rep:1,d:'Trade the bare bulb for real light. Customers notice a bright shop.'},
- {id:'peg',n:'Pegboard tool wall',p:12,rep:1,d:'Every tool has a place, and you can see what you own.'},
- {id:'paint',n:'Paint the walls',p:26,rep:1,d:'Navy and cream. It finally looks like a business.'},
- {id:'sign',n:'Sign out front',p:35,rep:2,d:'People driving by know you exist. Every job pays $5 more.'},
- {id:'hoist',n:'Used two-post hoist',p:150,rep:2,d:'Cars go up, you stand underneath. Only fits in a real bay, so it unlocks in Vernon.',town:'Vernon'},
- {id:'counter',n:'Hire someone for the front counter',p:120,rep:2,d:'Someone answers the phone while you work. Unlocks when you reach Fast Start Max Pro.',lock:8},
- {id:'bay2',n:'Second service bay with a hoist',p:3000,rep:2,d:'Two cars at once. Available once you own your shop.',own:1},
- {id:'apprentice',n:'Take on an apprentice',p:1500,rep:3,d:'A young person who needs a trade. You teach them the way Dad and Grandpa taught you.',own:1},
- {id:'house',n:'Buy a house',p:8000,rep:1,d:'A place of your own, a short drive from the shop.',own:1},
- {id:'volvo',n:'Buy a 1989 Volvo 240 DL for your collection',p:2500,rep:0,d:'Your first classic. Boxy, honest and nearly impossible to kill.',own:1},
- {id:'c10',n:'Buy a bright green 1971 Chevy C10 for your collection',p:6000,rep:0,d:'You fixed one in 1994. Now you own one.',own:1}
+ {id:'roof',lr:10,n:'Patch the roof',p:20,rep:0,d:'No more bucket under the drip. Rust on your tools stops.'},
+ {id:'lights',lr:10,n:'Fluorescent shop lights',p:24,rep:1,d:'Trade the bare bulb for real light. Customers notice a bright shop.'},
+ {id:'peg',lr:5,n:'Pegboard tool wall',p:12,rep:1,d:'Every tool has a place, and you can see what you own.'},
+ {id:'paint',lr:10,n:'Paint the walls',p:26,rep:1,d:'Navy and cream. It finally looks like a business.'},
+ {id:'sign',lr:10,n:'Sign out front',p:35,rep:2,d:'People driving by know you exist. Every job pays $5 more.'},
+ {id:'hoist',lr:10,n:'Used two-post hoist',p:150,rep:2,d:'Cars go up, you stand underneath. Only fits in a real bay, so it unlocks in Vernon.',town:'Vernon'},
+ {id:'counter',lr:10,n:'Hire someone for the front counter',p:120,rep:2,d:'Someone answers the phone while you work. Unlocks when you reach Fast Start Max Pro.',lock:8},
+ {id:'bay2',lr:10,n:'Second service bay with a hoist',p:3000,rep:2,d:'Two cars at once. Available once you own your shop.',own:1},
+ {id:'apprentice',lr:5,n:'Take on an apprentice',p:1500,rep:3,d:'A young person who needs a trade. You teach them the way Dad and Grandpa taught you.',own:1},
+ {id:'house',lr:0,n:'Buy a house',p:8000,rep:1,d:'A place of your own, a short drive from the shop.',own:1},
+ {id:'volvo',lr:0,n:'Buy a 1989 Volvo 240 DL for your collection',p:2500,rep:0,d:'Your first classic. Boxy, honest and nearly impossible to kill.',own:1},
+ {id:'c10',lr:0,n:'Buy a bright green 1971 Chevy C10 for your collection',p:6000,rep:0,d:'You fixed one in 1994. Now you own one.',own:1}
 ];
 const RANKS=[
  {n:'Fast Start mini',s:'50 mL',at:0,bar:0},
@@ -238,7 +238,8 @@ const SEASON_AT=[0,4,7,11,17];
 function seasonOf(i){let n=1;SEASON_AT.forEach((a,k)=>{if(i>=a)n=k+1});return n}
 const MULT=[1,1,4,10,25];
 function mult(){return MULT[seasonOf(S.job)-1]}
-function shopRate(){return 1+0.05*S.upg.length+(S.insAdj||0)}
+function upgPct(){return S.upg.reduce((t,id)=>t+((UPG.find(u=>u.id===id)||{}).lr||0),0)}
+function shopRate(){return 1+upgPct()/100+(S.insAdj||0)}
 function freeSlips(){return seasonOf(S.job)<=3?1:0}
 
 const JOBS=[
@@ -1515,8 +1516,8 @@ function openTruck(){
 }
 function openFix(){
  const list=UPG.map(u=>{const own=S.upg.includes(u.id)||(u.id==='roof'&&S.town==='Vernon'),lock=(u.lock&&S.fs<u.lock)||(u.town&&S.town!==u.town)||(u.own&&!S.ownShop);
-  return `<button class="opt ${own?'done':''} ${lock?'locked':''}" data-u="${u.id}" ${own||lock?'disabled':''}>${esc(u.n)} · $${u.p}<span class="res">${own?'Done.':esc(u.d)}</span></button>`}).join('');
- modal(`<h3>Fix up the shop</h3><p>Every dollar here is a dollar you didn’t spend on tools. A better shop charges a better rate: each improvement raises your labour rate by 5% on every job after it.</p>${list}<button class="btn wide" data-close>DONE</button>`);
+  return `<button class="opt ${own?'done':''} ${lock?'locked':''}" data-u="${u.id}" ${own||lock?'disabled':''}>${esc(u.n)} · $${u.p}<span class="res">${own?'Done.':esc(u.d)+(u.lr?` Raises your labour rate ${u.lr}%.`:'')}</span></button>`}).join('');
+ modal(`<h3>Fix up the shop</h3><p>Every dollar here is a dollar you didn’t spend on tools. A better shop charges a better rate: each improvement to the shop raises your labour rate on every job after it. Your rate is up ${upgPct()}% so far.</p>${list}<button class="btn wide" data-close>DONE</button>`);
  document.querySelectorAll('#modalCard [data-u]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x.id===b.dataset.u);spend(u.p,u.n,()=>{S.upg.push(u.id);S.rep+=u.rep;save();sfx.ok();renderShop();openFix()})});
 }
 function openRanks(){
@@ -1593,7 +1594,7 @@ function renderJob(){
  if(sg===0){
   b.innerHTML=`<p class="small">${esc(J.when)} · Work order #${S.job+101}</p><h2>${esc(J.title)}</h2><div class="fig">${machineSVG(J.art,J.col)}</div>
    <div class="card"><div class="who"><div class="face" style="background:${J.face}"></div><div><b>${esc(J.cust)}</b><br><span class="small">${esc(J.rel)}</span></div></div>
-   <p style="font-size:17px">“${esc(J.story)}”</p><p class="small">Pays $${Math.round(J.pay*shopRate())+(S.upg.includes('sign')?5*mult():0)} for labour${S.upg.length?` (your shop rate is up ${S.upg.length*5}% from your upgrades)`:''}, plus parts at cost.</p></div>
+   <p style="font-size:17px">“${esc(J.story)}”</p><p class="small">Pays $${Math.round(J.pay*shopRate())+(S.upg.includes('sign')?5*mult():0)} for labour${upgPct()?` (your shop rate is up ${upgPct()}% from your upgrades)`:''}, plus parts at cost.</p></div>
    <button class="btn wide" id="go">TAKE THE JOB</button>`;
   $('go').onclick=()=>{st.stage=1;renderJob()};
  }
