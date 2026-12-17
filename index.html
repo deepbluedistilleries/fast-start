@@ -1376,8 +1376,8 @@ function spend(amt,what,then){
 
 /* ---------- drawings ---------- */
 function carShape(k,c){
- const W=(x,r)=>`<circle cx="${x}" cy="152" r="${r}" fill="#1a1a1a"/><circle cx="${x}" cy="152" r="${r*.45}" fill="#bbb"/>`;
- const glass='#cfe3f0';
+ const W=(x,r)=>`<path class="nl" d="M${x-r-5} 152 A${r+5} ${r+5} 0 0 1 ${x+r+5} 152Z" fill="#101010"/><circle cx="${x}" cy="152" r="${r}" fill="#1c1c1c"/><circle class="nl" cx="${x}" cy="152" r="${r*.78}" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="${x}" cy="152" r="${r*.5}" fill="url(#rim)"/><circle class="nl" cx="${x}" cy="152" r="${r*.14}" fill="#555"/>`;
+ const glass='url(#glassg)';
  const S={
   sedan:`<path d="M45 150 L48 118 L110 112 L140 84 L250 84 L285 112 L355 118 L358 150Z" fill="${c}"/><path d="M146 90 L196 90 L196 112 L122 112Z M204 90 L246 90 L274 112 L204 112Z" fill="${glass}"/>${W(105,22)}${W(295,22)}`,
   wagon:`<path d="M45 150 L48 116 L105 110 L130 82 L330 82 L345 110 L355 116 L356 150Z" fill="${c}"/><path d="M137 88 L190 88 L190 110 L114 110Z M198 88 L262 88 L262 110 L198 110Z M270 88 L325 88 L336 110 L270 110Z" fill="${glass}"/>${W(100,22)}${W(300,22)}`,
@@ -1396,20 +1396,22 @@ function carShape(k,c){
   rally:`<path d="M45 150 L48 118 L110 112 L140 84 L250 84 L285 112 L355 118 L358 150Z" fill="${c}"/><path d="M146 90 L196 90 L196 112 L122 112Z M204 90 L246 90 L274 112 L204 112Z" fill="${glass}"/><rect x="320" y="98" width="40" height="5" fill="#111"/><rect x="330" y="103" width="4" height="14" fill="#111"/><rect x="350" y="103" width="4" height="14" fill="#111"/><rect x="68" y="108" width="34" height="7" rx="2" fill="#111"/><circle cx="105" cy="152" r="22" fill="#1a1a1a"/><circle cx="105" cy="152" r="11" fill="#d4a017"/><circle cx="295" cy="152" r="22" fill="#1a1a1a"/><circle cx="295" cy="152" r="11" fill="#d4a017"/>`,
   porsche:`<path d="M36 150 Q40 122 95 114 Q150 92 190 80 Q260 74 310 104 Q355 116 364 150Z" fill="${c}"/><path d="M196 86 Q250 82 292 106 L180 106Z" fill="${glass}"/><ellipse cx="80" cy="120" rx="12" ry="9" fill="${glass}"/>${W(105,21)}${W(300,21)}`
  };
- return S[k]||S.sedan;
+ const LT={sedan:[50,124,353,124],wagon:[50,124,353,124],pickup:[45,118,357,112],oldsedan:[46,126,355,126],shooting:[50,128,352,128],sports:[38,134,357,136],muscle:[41,123,359,123],coupe:[45,124,0,0],micro:[124,118,282,118],saloon:[43,128,360,128],hatch:[65,126,328,126],roadster:[56,132,347,136],rx7:[40,136,360,140],vette:[36,138,362,134],rally:[50,124,353,124],porsche:[42,134,360,138]}[k]||[50,124,353,124];
+ const body=S[k]||S.sedan, m=body.match(/<path d="([^"]+)" fill="[^"]+"\/>/);
+ return body.replace(/(<path class="nl" d="M[\d.]+ 152 A)/,(m?`<path class="nl" d="${m[1]}" fill="url(#gloss)"/>`:'')+`<ellipse cx="${LT[0]}" cy="${LT[1]}" rx="4" ry="5" fill="#fff6c8"/>`+(LT[2]?`<rect x="${LT[2]-3}" y="${LT[3]-4}" width="5" height="8" rx="1" fill="#c8102e"/>`:'')+'$1');
 }
 function lakeBase(){return '<rect x="0" y="0" width="400" height="200" fill="#11284a"/><path d="M0 120 L40 92 L80 110 L130 70 L175 104 L220 80 L270 108 L320 76 L370 104 L400 92 L400 140 L0 140Z" fill="#2c4a6e"/><path d="M118 78 L130 70 L142 80Z M310 82 L320 76 L330 84Z" fill="#EFE6D2"/><rect x="0" y="138" width="400" height="62" fill="#24577a"/><path d="M30 160 h40 M120 172 h60 M250 162 h50 M320 182 h40" stroke="#5f93b5" stroke-width="2"/>'}
 function machineSVG(k,col){
- if(k==='beaver'){const c=col||'#E9C243';return `<svg viewBox="0 0 400 200" role="img" aria-label="Beaver floatplane">${lakeBase()}
+ if(k==='beaver'){const c=col||'#E9C243';return `<svg viewBox="0 0 400 200" role="img" aria-label="Beaver floatplane">${INK}${lakeBase()}<g class="ink">
   <path d="M84 132 L332 132 L344 138 L334 144 L100 144 Q84 142 84 132Z" fill="#c9ccd0"/><path d="M130 110 L118 132 M150 110 L160 132 M250 110 L262 132 M270 110 L280 132" stroke="#555" stroke-width="3"/>
   <path d="M74 92 L112 78 L298 84 L338 98 L298 110 L112 112 L74 106Z" fill="${c}"/><path d="M74 100 L338 100 L330 104 L74 104Z" fill="#A8291E"/>
   <rect x="112" y="70" width="150" height="9" rx="4" fill="${c}" stroke="#00000044"/><path d="M200 79 L182 96 M228 79 L246 96" stroke="#555" stroke-width="2"/>
   <path d="M120 84 L156 82 L156 98 L120 98Z M162 82 L196 82 L196 98 L162 98Z" fill="#cfe3f0"/><path d="M298 86 L320 56 L334 58 L334 98Z" fill="${c}"/><path d="M300 92 L342 90 L342 96 L300 98Z" fill="${c}"/>
-  <rect x="56" y="78" width="26" height="34" rx="9" fill="#2a2a2a"/><rect x="48" y="48" width="6" height="96" rx="3" fill="#222"/><circle cx="51" cy="95" r="6" fill="#777"/></svg>`}
- if(k==='boat')return `<svg viewBox="0 0 400 200" role="img" aria-label="Lodge workboat">${lakeBase()}
+  <rect x="56" y="78" width="26" height="34" rx="9" fill="#2a2a2a"/><rect x="48" y="48" width="6" height="96" rx="3" fill="#222"/><circle cx="51" cy="95" r="6" fill="#777"/></g></svg>`}
+ if(k==='boat')return `<svg viewBox="0 0 400 200" role="img" aria-label="Lodge workboat">${INK}${lakeBase()}<g class="ink">
   <path d="M70 116 L326 116 L356 100 L346 150 L96 150 Q74 146 70 116Z" fill="${col||'#b8bcc4'}"/><path d="M70 116 L326 116 L356 100 L354 106 L328 122 L72 122Z" fill="#8d9298"/>
   <rect x="160" y="80" width="96" height="38" rx="4" fill="#EFE6D2"/><rect x="170" y="88" width="34" height="16" fill="#cfe3f0"/><rect x="212" y="88" width="34" height="16" fill="#cfe3f0"/><rect x="160" y="76" width="100" height="6" fill="#0E2442"/>
-  <path d="M74 138 Q60 136 54 146" stroke="#cfe3f0" stroke-width="3" fill="none"/><rect x="118" y="100" width="10" height="16" fill="#555"/></svg>`;
+  <path d="M74 138 Q60 136 54 146" stroke="#cfe3f0" stroke-width="3" fill="none"/><rect x="118" y="100" width="10" height="16" fill="#555"/></g></svg>`;
  const base='<rect x="0" y="0" width="400" height="200" fill="#11284a"/><rect x="0" y="150" width="400" height="50" fill="#3a3a38"/><ellipse cx="200" cy="168" rx="150" ry="10" fill="#000" opacity=".35"/>';
  const m={
   mower:`<rect x="110" y="120" width="190" height="34" rx="10" fill="#7d1f17"/><rect x="110" y="120" width="190" height="8" fill="#a8291e"/>
@@ -1434,27 +1436,59 @@ function machineSVG(k,col){
    <path d="M90 140 L250 140 L300 110 L300 90 L220 76 L130 96 L90 112Z" fill="#E9C243"/><path d="M220 76 L300 90 L300 110 L240 104Z" fill="#111"/>
    <rect x="150" y="84" width="60" height="14" rx="5" fill="#222"/><rect x="80" y="128" width="150" height="20" rx="8" fill="#333"/><path d="M200 70 L216 52" stroke="#888" stroke-width="5"/><rect x="204" y="48" width="30" height="6" rx="3" fill="#222"/>`
  };
- return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(k)}">${base}${m[k]||carShape(k,col||'#888')}</svg>`;
+ return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(k)}">${INK}${base}<g class="ink">${m[k]||carShape(k,col||'#888')}</g></svg>`;
 }
+const INK='<style>.ink path[fill]:not([fill="none"]):not(.nl),.ink rect[fill]:not(.nl),.ink circle[fill]:not(.nl),.ink ellipse[fill]:not(.nl){stroke:#15161a;stroke-width:2.4;stroke-linejoin:round;paint-order:stroke}</style><defs><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient><linearGradient id="glassg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf4fb"/><stop offset=".55" stop-color="#9fc0d8"/><stop offset="1" stop-color="#6e93ad"/></linearGradient><radialGradient id="rim" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f4f4f0"/><stop offset="1" stop-color="#8f9399"/></radialGradient></defs>';
+function intlTruck(x,y,sc,col){ // 1970-ish International pickup, side view facing left
+ const w=(cx)=>`<path class="nl" d="M${cx-17} 46 A17 17 0 0 1 ${cx+17} 46Z" fill="#111"/><circle cx="${cx}" cy="46" r="14" fill="#1c1c1c"/><circle cx="${cx}" cy="46" r="8" fill="#e8e2cf"/><circle cx="${cx}" cy="46" r="2.6" fill="#666"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${sc})"><ellipse class="nl" cx="70" cy="60" rx="74" ry="5" fill="#000" opacity=".25"/>
+ <path d="M3 22 L46 20 L54 2 L85 2 L85 47 L3 47Z" fill="${col}"/><path d="M87 22 L139 22 L139 47 L87 47Z" fill="${col}"/>
+ <path class="nl" d="M3 22 L46 20 L54 2 L85 2 L85 47 L3 47Z M87 22 L139 22 L139 47 L87 47Z" fill="url(#gloss)"/>
+ <path d="M57 6 L81 6 L81 20 L51 20Z" fill="url(#glassg)"/><rect x="87" y="21" width="52" height="4" fill="#00000030" class="nl"/>
+ <line x1="60" y1="21" x2="60" y2="45" stroke="#15161a" stroke-width="1.4"/><rect x="64" y="25" width="7" height="2.4" fill="#ccc" class="nl"/>
+ <rect x="-3" y="39" width="12" height="6" rx="2" fill="#d9d9d9"/><rect x="133" y="40" width="9" height="5" rx="1.5" fill="#d9d9d9"/>
+ <rect x="1" y="24" width="5" height="14" fill="#333"/><rect x="6" y="28" width="4" height="3" fill="#f0a030" class="nl"/><rect x="134" y="27" width="4" height="5" fill="#c8102e" class="nl"/>
+ <rect x="48" y="8" width="5" height="6" fill="#bbb"/>${w(28)}${w(112)}</g>`}
+function tree(x,y,h){const w=h*.42;return `<path d="M${x} ${y-h} L${x+w*.55} ${y-h*.55} L${x+w*.3} ${y-h*.55} L${x+w*.8} ${y-h*.18} L${x+w*.45} ${y-h*.18} L${x+w} ${y} L${x-w} ${y} L${x-w*.45} ${y-h*.18} L${x-w*.8} ${y-h*.18} L${x-w*.3} ${y-h*.55} L${x-w*.55} ${y-h*.55}Z" fill="#2f3d2c"/><rect x="${x-2}" y="${y}" width="4" height="6" fill="#4d3824" class="nl"/>`}
 function garageSVG(){
- const u=id=>S.upg.includes(id), t=S.tools.length;
- const vb=S.town==='Vernon';
- const wall=(u('paint')||S.ownShop)?'<rect width="400" height="170" fill="#EFE6D2"/><rect y="120" width="400" height="50" fill="#0E2442"/><rect y="116" width="400" height="5" fill="#A8291E"/>'
-  :vb?'<rect width="400" height="170" fill="#8d8f8c"/>'+Array.from({length:12},(_,r)=>Array.from({length:9},(_,c)=>`<rect x="${c*46+(r%2)*23-10}" y="${r*15}" width="44" height="13" fill="#9a9c99"/>`).join('')).join(''):'<rect width="400" height="170" fill="#7a5a3a"/>'+[20,95,170,245,320].map(x=>`<rect x="${x}" y="0" width="2" height="170" fill="#4d3824"/>`).join('')+'<ellipse cx="70" cy="60" rx="30" ry="18" fill="#5a4129" opacity=".6"/><ellipse cx="300" cy="100" rx="40" ry="14" fill="#5a4129" opacity=".5"/><path d="M200 0 L210 40 L204 80" stroke="#3b2a19" stroke-width="2" fill="none"/>';
- const light=u('lights')?'<rect x="80" y="8" width="90" height="7" rx="3" fill="#f6fbff"/><rect x="230" y="8" width="90" height="7" rx="3" fill="#f6fbff"/><rect width="400" height="240" fill="#fff" opacity=".06"/>'
-  :'<line x1="200" y1="0" x2="200" y2="20" stroke="#111" stroke-width="2"/><circle cx="200" cy="26" r="8" fill="#ffe9a0"/><circle cx="200" cy="26" r="70" fill="#ffd56a" opacity=".12"/>';
- const peg=u('peg')?`<rect x="250" y="34" width="130" height="70" fill="#b08a5a" stroke="#6b4f2c" stroke-width="2"/>`+Array.from({length:Math.min(t,14)},(_,i)=>`<rect x="${258+(i%7)*17}" y="${42+Math.floor(i/7)*30}" width="6" height="22" rx="2" fill="${i%3?'#9aa':'#A8291E'}"/>`).join('')
-  :'<rect x="262" y="70" width="70" height="30" fill="#4a4a48"/><text x="297" y="90" font-size="10" fill="#ddd" text-anchor="middle">TOOLBOX</text>';
- const leak=(u('roof')||vb)?'':'<rect x="150" y="186" width="26" height="22" fill="#8a8f96"/><ellipse cx="163" cy="186" rx="13" ry="4" fill="#5f6670"/><line x1="163" y1="0" x2="163" y2="170" stroke="#9cc" stroke-width="1" stroke-dasharray="3 14"/>';
- const sign=u('sign')?`<rect x="20" y="16" width="160" height="30" rx="4" fill="#0E2442" stroke="#E9C243" stroke-width="3"/><text x="100" y="37" font-size="13" font-weight="900" font-style="italic" fill="#E9C243" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${esc(S.name.toUpperCase())}'S ${S.ownShop?'AUTOMOTIVE':'SMALL ENGINES'}</text>`:'';
- const tally='<rect x="20" y="58" width="104" height="72" fill="#1d2a22" stroke="#6b4f2c" stroke-width="4"/><text x="72" y="72" font-size="10" fill="#ddd" text-anchor="middle" font-family="Barlow Condensed,sans-serif">FAST STARTS</text>'
-  +Array.from({length:Math.min(S.fs,30)},(_,i)=>{const g=Math.floor(i/5),j=i%5,gx=28+(g%3)*32,gy=78+Math.floor(g/3)*24,x=gx+j*5;return `<line x1="${x}" y1="${gy}" x2="${x}" y2="${gy+16}" stroke="#eee" stroke-width="2"/>`+(j===4?`<rect x="${gx-3}" y="${gy-3}" width="27" height="22" fill="none" stroke="#E9C243" stroke-width="1.5" rx="2"/>`:'')}).join('');
- const bench='<rect x="190" y="132" width="190" height="10" fill="#6b4f2c"/><rect x="196" y="142" width="8" height="40" fill="#4d3824"/><rect x="366" y="142" width="8" height="40" fill="#4d3824"/><rect x="230" y="114" width="60" height="18" rx="3" fill="#a8291e"/><rect x="300" y="120" width="40" height="12" fill="#888"/>';
- const counter=u('counter')?'<rect x="20" y="140" width="110" height="44" fill="#0E2442"/><circle cx="60" cy="122" r="12" fill="#c9a07a"/><rect x="50" y="132" width="22" height="10" fill="#A8291E"/>':'';
- const vern=S.town==='Vernon',own=!!S.ownShop;
- const door=vern?'<rect x="134" y="40" width="110" height="130" fill="#9aa3ad" stroke="#333" stroke-width="3"/>'+Array.from({length:9},(_,i)=>`<line x1="134" y1="${54+i*13}" x2="244" y2="${54+i*13}" stroke="#6f7780" stroke-width="2"/>`).join('')+'<rect x="140" y="60" width="98" height="14" fill="#cfe3f0" opacity=".8"/>':'';
- const hoist=u('hoist')?'<rect x="128" y="60" width="8" height="120" fill="#A8291E"/><rect x="242" y="60" width="8" height="120" fill="#A8291E"/><rect x="128" y="56" width="122" height="6" fill="#A8291E"/>':'';
- return `<svg viewBox="0 0 400 240" role="img" aria-label="Your shop">${wall}<rect y="170" width="400" height="70" fill="${u('paint')?'#6b6b68':'#4b4b48'}"/><ellipse cx="300" cy="205" rx="30" ry="6" fill="#222" opacity=".5"/>${door}${own?'<rect x="8" y="40" width="110" height="130" fill="#9aa3ad" stroke="#333" stroke-width="3"/>'+Array.from({length:9},(_,i)=>`<line x1="8" y1="${54+i*13}" x2="118" y2="${54+i*13}" stroke="#6f7780" stroke-width="2"/>`).join(''):''}${hoist}${light}${sign}${tally}${peg}${bench}${counter}${leak}</svg>`;
+ const u=id=>S.upg.includes(id), t=S.tools.length, vern=S.town==='Vernon', own=!!S.ownShop;
+ const lit=u('lights'), inside=lit?'#6d5a40':'#2a221a';
+ // tally board out front
+ const tally='<g><rect x="8" y="146" width="62" height="48" rx="2" fill="#1d2a22"/><rect x="14" y="194" width="4" height="10" fill="#6b4f2c"/><rect x="60" y="194" width="4" height="10" fill="#6b4f2c"/><text x="39" y="157" font-size="8" fill="#e6e6e6" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700">FAST STARTS</text>'
+  +Array.from({length:Math.min(S.fs,30)},(_,i)=>{const g=Math.floor(i/5),j=i%5,gx=14+(g%3)*19,gy=162+Math.floor(g/3)*15,xx=gx+j*3;return `<line x1="${xx}" y1="${gy}" x2="${xx}" y2="${gy+10}" stroke="#f2f2f2" stroke-width="1.6"/>`+(j===4?`<rect x="${gx-2}" y="${gy-2}" width="16" height="14" fill="none" stroke="#E9C243" stroke-width="1.2" rx="1.5" class="nl"/>`:'')}).join('')+'</g>';
+ const pump='<g><rect x="78" y="140" width="22" height="52" rx="4" fill="#b0261c"/><circle cx="89" cy="138" r="9" fill="#f3e9d2"/><circle cx="89" cy="138" r="5" fill="#b0261c" class="nl"/><rect x="82" y="152" width="14" height="12" fill="#f3e9d2"/><rect x="76" y="190" width="26" height="5" fill="#555"/><path d="M100 160 Q110 170 104 186" stroke="#222" stroke-width="2.5" fill="none"/></g>';
+ const inner=(x,y,w,h)=>{let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${inside}"/>`;
+  g+=lit?`<rect x="${x+w*.2}" y="${y+4}" width="${w*.6}" height="4" rx="2" fill="#fbfdf2" class="nl"/><rect class="nl" x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff6d0" opacity=".12"/>`:`<line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+10}" stroke="#111" stroke-width="1.5"/><circle class="nl" cx="${x+w/2}" cy="${y+13}" r="4" fill="#ffe9a0"/><circle class="nl" cx="${x+w/2}" cy="${y+13}" r="${w*.4}" fill="#ffd56a" opacity=".12"/>`;
+  if(u('peg'))g+=`<rect x="${x+6}" y="${y+18}" width="${w*.45}" height="${h*.3}" fill="#b08a5a"/>`+Array.from({length:Math.min(t,10)},(_,i)=>`<rect class="nl" x="${x+9+(i%5)*(w*.45-6)/5}" y="${y+21+Math.floor(i/5)*h*.14}" width="3" height="${h*.11}" rx="1" fill="${i%3?'#aab':'#A8291E'}"/>`).join('');
+  g+=`<rect x="${x+w*.5}" y="${y+h*.62}" width="${w*.46}" height="5" fill="#6b4f2c"/><rect class="nl" x="${x+w*.53}" y="${y+h*.62+5}" width="3" height="${h*.38-5}" fill="#4d3824"/><rect class="nl" x="${x+w*.92}" y="${y+h*.62+5}" width="3" height="${h*.38-5}" fill="#4d3824"/><rect x="${x+w*.6}" y="${y+h*.62-9}" width="${w*.16}" height="9" rx="2" fill="#a8291e"/>`;
+  if(u('hoist'))g+=`<rect x="${x+6}" y="${y+12}" width="5" height="${h-12}" fill="#A8291E"/><rect x="${x+w*.42}" y="${y+12}" width="5" height="${h-12}" fill="#A8291E"/><rect x="${x+6}" y="${y+h*.62}" width="${w*.38}" height="4" fill="#A8291E"/>`;
+  return g};
+ let bld='';
+ if(own){
+  bld=`<path d="M96 192 L96 88 L213 66 L330 88 L330 192Z" fill="#EFE6D2"/><path d="M96 88 L213 66 L330 88 L330 96 L213 74 L96 96Z" fill="#0E2442"/><rect x="96" y="156" width="234" height="36" fill="#0E2442"/><rect x="96" y="152" width="234" height="5" fill="#A8291E" class="nl"/>
+  <rect x="${u('bay2')?106:140}" y="118" width="80" height="74" fill="#9aa3ad"/>`+inner(u('bay2')?106:140,128,80,64)+`<rect x="${u('bay2')?106:140}" y="118" width="80" height="10" fill="#9aa3ad"/>`
+  +(u('bay2')?`<rect x="194" y="118" width="80" height="74" fill="#9aa3ad"/>`+inner(194,128,80,64)+`<rect x="194" y="118" width="80" height="10" fill="#9aa3ad"/>`:'')
+  +`<rect x="282" y="122" width="40" height="34" fill="url(#glassg)"/><line x1="302" y1="122" x2="302" y2="156" stroke="#15161a" stroke-width="2"/>`
+  +(u('counter')?`<circle cx="313" cy="140" r="5" fill="#c9a07a"/><rect x="307" y="145" width="12" height="11" fill="#A8291E"/><rect x="285" y="125" width="15" height="7" fill="#A8291E"/><text x="292.5" y="130.5" font-size="4.6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Barlow,sans-serif">OPEN</text>`:'')
+  +`<rect x="118" y="88" width="190" height="24" rx="3" fill="#0E2442"/><rect class="nl" x="121" y="91" width="184" height="18" rx="2" fill="none" stroke="#E9C243" stroke-width="2"/><text x="213" y="105" font-size="13" font-weight="900" font-style="italic" fill="#E9C243" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${esc(S.name.toUpperCase())}’S AUTOMOTIVE</text>`;
+ } else if(vern){
+  const pt=u('paint');
+  bld=`<rect x="44" y="88" width="250" height="104" fill="${pt?'#EFE6D2':'#9a9c99'}"/>`+(pt?'<rect x="44" y="160" width="250" height="32" fill="#0E2442"/><rect x="44" y="157" width="250" height="4" fill="#A8291E" class="nl"/>':Array.from({length:7},(_,r)=>Array.from({length:6},(_,c)=>`<rect class="nl" x="${44+c*42+(r%2)*21}" y="${90+r*15}" width="${Math.min(40,294-(44+c*42+(r%2)*21))}" height="13" fill="#a9aba8"/>`).join('')).join(''))
+  +`<rect x="38" y="82" width="262" height="9" fill="#55585c"/><rect x="104" y="116" width="104" height="76" fill="#9aa3ad"/>`+inner(104,128,104,64)+`<rect x="104" y="116" width="104" height="12" fill="#9aa3ad"/><rect x="226" y="120" width="52" height="34" fill="url(#glassg)"/>`;
+ } else {
+  const pt=u('paint'), wood=pt?'#EFE6D2':'#8a6a48';
+  bld=`<path d="M108 192 L108 112 L180 70 L252 112 L252 192Z" fill="${wood}"/>`+(pt?'<rect x="108" y="166" width="144" height="26" fill="#0E2442"/>':[122,136,150,164,178,192,206,220,234].map(xx=>`<line x1="${xx}" y1="${xx<180?112-(xx-108)*.58:112-(252-xx)*.58}" x2="${xx}" y2="192" stroke="#5a4129" stroke-width="1.2"/>`).join(''))
+  +`<path d="M100 116 L180 66 L260 116 L252 120 L180 76 L108 120Z" fill="#4a4a48"/>`
+  +(u('roof')?'<path d="M196 84 L214 95 L210 99 L192 88Z" fill="#b8bec6"/>':'<path d="M198 86 L206 90 L203 94 L209 97 L200 96 L196 92Z" fill="#1a1a1a"/>')
+  +`<rect x="138" y="128" width="84" height="64" fill="${inside}"/>`+inner(138,128,84,64)
+  +(u('roof')?'':'<rect x="200" y="180" width="12" height="12" fill="#8a8f96"/>')
+  +`<rect x="230" y="134" width="16" height="18" fill="url(#glassg)"/>`;
+ }
+ const sign=(u('sign')&&!own)?`<rect x="${vern?104:132}" y="${vern?96:104}" width="${vern?104:96}" height="18" rx="2" fill="#0E2442"/><text x="${vern?156:180}" y="${vern?109:117}" font-size="${vern?10:9}" font-weight="900" font-style="italic" fill="#E9C243" text-anchor="middle" font-family="Barlow Condensed,sans-serif">${esc(S.name.toUpperCase())}’S SMALL ENGINES</text>`:'';
+ const trees=tree(26,140,70)+tree(52,128,46)+tree(354,138,74)+tree(382,150,58)+(vern||own?'':tree(318,130,52));
+ const hills=vern||own?'<path class="nl" d="M0 120 Q60 92 130 108 Q200 84 270 104 Q330 90 400 110 L400 192 L0 192Z" fill="#c9bf9f"/>':'';
+ const extra=(own&&u('c10')?`<g transform="translate(186 188) scale(.25)">${carShape('pickup','#3fbf3f').replace(/<path d/,'<path d')}</g>`:'')+(own&&u('volvo')?`<g transform="translate(100 190) scale(.25)">${carShape('sedan','#8c1e1a')}</g>`:'');
+ return `<svg viewBox="0 0 400 240" role="img" aria-label="Your shop">${INK}<rect width="400" height="240" fill="#EFE6D2"/>${hills}<g class="ink">${trees}</g><rect y="190" width="400" height="50" fill="#b9a98a"/><path class="nl" d="M0 204 Q120 198 220 206 T400 202 L400 240 L0 240Z" fill="#a89878"/><g class="ink">${bld}${sign}${pump}${tally}${extra}${intlTruck(own?262:262,own?168:166,.86,'#e8dcc0')}</g></svg>`;
 }
 
 /* ---------- shop ---------- */
